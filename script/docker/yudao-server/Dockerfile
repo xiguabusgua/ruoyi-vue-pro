@@ -1,12 +1,29 @@
-## AdoptOpenJDK 停止发布 OpenJDK 二进制，而 Eclipse Temurin 是它的延伸，提供更好的稳定性
-## 感谢复旦核博士的建议！灰子哥，牛皮！
+## 第一阶段：使用 Maven 构建项目
+FROM maven:3.8-openjdk-8 AS builder
+
+# 设置工作目录
+WORKDIR /app
+
+# 复制项目文件
+COPY ../../../pom.xml .
+COPY ../../../yudao-dependencies /app/yudao-dependencies
+COPY ../../../yudao-framework /app/yudao-framework
+COPY ../../../yudao-module-system /app/yudao-module-system
+COPY ../../../yudao-module-infra /app/yudao-module-infra
+COPY ../../../yudao-server /app/yudao-server
+
+# 使用 Maven 构建，跳过测试
+RUN mvn clean install -Dmaven.test.skip=true
+
+## 第二阶段：构建运行时镜像
 FROM eclipse-temurin:8-jre
 
 ## 创建目录，并使用它作为工作目录
 RUN mkdir -p /yudao-server
 WORKDIR /yudao-server
+
 ## 将后端项目的 Jar 文件，复制到镜像中
-COPY ./target/yudao-server.jar app.jar
+COPY --from=builder /app/yudao-server/target/yudao-server.jar app.jar
 
 ## 设置 TZ 时区
 ENV TZ=Asia/Shanghai
