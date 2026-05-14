@@ -1,49 +1,57 @@
-# Docker Build & Up
+# Docker 部署指南
 
-目标: 快速部署体验系统，帮助了解系统之间的依赖关系。
-依赖：docker compose v2，删除`name: yudao-system`，降低`version`版本为`3.3`以下，支持`docker-compose`。
+## 前置条件
+- 已安装 Docker 和 Docker Compose
 
-## 功能文件列表
+## 快速开始
 
-```text
-.
-├── Docker-HOWTO.md                 
-├── docker-compose.yml              
-├── docker.env                      <-- 提供docker-compose环境变量配置
-├── yudao-server
-│   └── Dockerfile
-└── yudao-ui-admin
-    ├── .dockerignore
-    ├── Dockerfile
-    └── nginx.conf                  <-- 提供基础配置，gzip压缩、api转发
-```
-
-## 构建 jar 包
-
-```shell
-# 创建maven缓存volume
-docker volume create --name yudao-maven-repo
-
-docker run -it --rm --name yudao-maven \
-    -v yudao-maven-repo:/root/.m2 \
-    -v $PWD:/usr/src/mymaven \
-    -w /usr/src/mymaven \
-    maven mvn clean install package '-Dmaven.test.skip=true'
-```
-
-## 构建启动服务
-
-```shell
+### 1. 构建并启动所有服务
+```bash
+cd /workspace/script/docker
 docker compose --env-file docker.env up -d
 ```
 
-首次运行会自动构建容器。可以通过`docker compose build [service]`来手动构建所有或某个docker镜像
+### 2. 访问系统
+- 管理后台：http://localhost:8080
+- API 服务：http://localhost:48080
 
-`--env-file docker.env`为可选参数，只是展示了通过`.env`文件配置容器启动的环境变量，`docker-compose.yml`本身已经提供足够的默认参数来正常运行系统。
+### 3. 数据库信息
+- 主机：localhost:3306
+- 数据库：ruoyi-vue-pro
+- 用户名：root
+- 密码：123456
 
-## 服务器的宿主机端口映射
+### 4. 常用命令
+```bash
+# 查看服务状态
+docker compose ps
 
-- admin ui: http://localhost:8080
-- api server: http://localhost:48080
-- mysql: root/123456, port: 3306
-- redis: port: 6379
+# 查看服务日志
+docker compose logs -f
+
+# 停止服务
+docker compose stop
+
+# 启动服务
+docker compose start
+
+# 重启服务
+docker compose restart
+
+# 停止并删除容器
+docker compose down
+```
+
+## 目录结构
+```
+/workspace/script/docker/
+├── Docker-HOWTO.md          # 本文档
+├── docker-compose.yml       # Docker Compose 配置
+├── docker.env               # 环境变量配置
+├── yudao-server/            # 后端服务配置
+│   └── Dockerfile
+└── yudao-ui-admin/          # 前端管理后台配置
+    ├── Dockerfile
+    ├── .dockerignore
+    └── nginx.conf
+```
